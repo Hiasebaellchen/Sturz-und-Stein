@@ -109,6 +109,45 @@ body {
 }
 
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.entry-form {
+  background: var(--bg-input);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px;
+  margin: 8px 0 16px;
+}
+
+.entry-list { margin-bottom: 8px; }
+.entry-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-input);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.entry-item .entry-main { flex: 1; }
+.entry-item .entry-meta { color: var(--text-faint); font-size: 11px; margin-top: 2px; }
+.entry-item .entry-del {
+  background: none;
+  border: none;
+  color: var(--red);
+  font-size: 18px;
+  padding: 4px 8px;
+  cursor: pointer;
+  line-height: 1;
+}
+.entry-empty {
+  color: var(--text-faint);
+  font-size: 12px;
+  font-style: italic;
+  padding: 8px 0;
+}
+
 .choice-btn {
   flex: 1;
   min-width: 70px;
@@ -378,6 +417,16 @@ input[type=range] {
   font-style: italic;
 }
 
+.entry-detail { margin-top: 6px; }
+.entry-line {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 3px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .section-spacer { height: 24px; }
 
 .status-current {
@@ -418,10 +467,11 @@ input[type=range] {
 
     <div class="card">
       <div class="card-title">Session-Typ</div>
-      <div class="btn-row" id="session-type-row">
-        <button class="choice-btn" data-val="boulder">Bouldern</button>
-        <button class="choice-btn" data-val="lead">Lead / Seil</button>
-        <button class="choice-btn" data-val="kraft">Kraft / Mobility</button>
+      <div class="btn-row" id="session-type-row" style="flex-wrap: wrap;">
+        <button class="choice-btn" data-val="boulder" style="flex: 1 1 45%;">Bouldern</button>
+        <button class="choice-btn" data-val="lead" style="flex: 1 1 45%;">Lead / Seil</button>
+        <button class="choice-btn" data-val="fingerboard" style="flex: 1 1 45%;">Fingerboard</button>
+        <button class="choice-btn" data-val="kraft" style="flex: 1 1 45%;">Kraft / Mobility</button>
       </div>
       <div class="btn-row" style="margin-top: 8px;">
         <button class="choice-btn" data-val="lead_blocked" style="flex: 1;">Lead nicht möglich (Partnerin)</button>
@@ -445,23 +495,37 @@ input[type=range] {
         <button class="choice-btn block-opt" data-group="b-blocks" data-val="C">C — Volumen</button>
       </div>
 
-      <label class="field-label">Höchster geschaffter Grad</label>
-      <select id="b-grade">
-        <option value="5">5</option>
-        <option value="5+">5+</option>
-        <option value="6A">6A</option>
-        <option value="6A+">6A+</option>
-        <option value="6B" selected>6B</option>
-        <option value="6B+">6B+</option>
-        <option value="6C">6C</option>
-        <option value="6C+">6C+</option>
-        <option value="7A">7A</option>
-        <option value="7A+">7A+</option>
-        <option value="7B">7B</option>
-      </select>
+      <label class="field-label">Boulder in dieser Session</label>
+      <div id="boulder-entry-list"></div>
 
-      <label class="field-label">Anzahl Versuche bis Send (Topgrad)</label>
-      <input type="number" id="b-attempts" min="1" placeholder="z.B. 6">
+      <div class="entry-form" id="boulder-entry-form">
+        <label class="field-label">Name/Beschreibung (optional)</label>
+        <input type="text" id="be-name" placeholder="z.B. Gelbe Wand, Überhang">
+
+        <label class="field-label">Grad</label>
+        <select id="be-grade">
+          <option value="4">4</option><option value="4+">4+</option>
+          <option value="5">5</option><option value="5+">5+</option>
+          <option value="6A">6A</option><option value="6A+">6A+</option>
+          <option value="6B" selected>6B</option><option value="6B+">6B+</option>
+          <option value="6C">6C</option><option value="6C+">6C+</option>
+          <option value="7A">7A</option><option value="7A+">7A+</option>
+          <option value="7B">7B</option><option value="7B+">7B+</option><option value="7C">7C</option>
+        </select>
+
+        <label class="field-label">Versuche</label>
+        <input type="number" id="be-attempts" min="1" placeholder="z.B. 6">
+
+        <label class="field-label">Ergebnis</label>
+        <div class="btn-row" id="be-result-row">
+          <button class="choice-btn entry-opt" data-group="be-result" data-val="send">Send</button>
+          <button class="choice-btn entry-opt" data-group="be-result" data-val="flash">Flash</button>
+          <button class="choice-btn entry-opt" data-group="be-result" data-val="teilversuch">Teilversuch</button>
+          <button class="choice-btn entry-opt" data-group="be-result" data-val="nicht_geschafft">Nicht geschafft</button>
+        </div>
+
+        <button class="save-btn" id="boulder-entry-add-btn" style="background: var(--green); margin-top: 12px;">Boulder hinzufügen</button>
+      </div>
 
       <label class="field-label">Hangboard im Anschluss durchgeführt?</label>
       <div class="btn-row">
@@ -496,19 +560,35 @@ input[type=range] {
         <span class="slider-val" id="l-fear-val">5</span>
       </div>
 
-      <label class="field-label">Höchster Grad geklettert (Vorstieg)</label>
-      <select id="l-grade">
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5A">5A</option>
-        <option value="5B">5B</option>
-        <option value="5C">5C</option>
-        <option value="6A" selected>6A</option>
-        <option value="6A+">6A+</option>
-        <option value="6B">6B</option>
-        <option value="6B+">6B+</option>
-        <option value="6C">6C</option>
-      </select>
+      <label class="field-label">Routen in dieser Session</label>
+      <div id="route-entry-list"></div>
+
+      <div class="entry-form" id="route-entry-form">
+        <label class="field-label">Name/Beschreibung (optional)</label>
+        <input type="text" id="re-name" placeholder="z.B. Rote Route, Wandstück 2">
+
+        <label class="field-label">Grad</label>
+        <select id="re-grade">
+          <option value="3">3</option><option value="4">4</option>
+          <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
+          <option value="6A" selected>6A</option><option value="6A+">6A+</option>
+          <option value="6B">6B</option><option value="6B+">6B+</option><option value="6C">6C</option>
+          <option value="6C+">6C+</option><option value="7A">7A</option><option value="7A+">7A+</option>
+        </select>
+
+        <label class="field-label">Versuche</label>
+        <input type="number" id="re-attempts" min="1" placeholder="z.B. 2">
+
+        <label class="field-label">Ergebnis</label>
+        <div class="btn-row" id="re-result-row">
+          <button class="choice-btn entry-opt" data-group="re-result" data-val="send">Send</button>
+          <button class="choice-btn entry-opt" data-group="re-result" data-val="flash">Flash</button>
+          <button class="choice-btn entry-opt" data-group="re-result" data-val="teilversuch">Teilversuch</button>
+          <button class="choice-btn entry-opt" data-group="re-result" data-val="nicht_geschafft">Nicht geschafft</button>
+        </div>
+
+        <button class="save-btn" id="route-entry-add-btn" style="background: var(--green); margin-top: 12px;">Route hinzufügen</button>
+      </div>
 
       <label class="field-label">Route komplett durchgeklettert (kein Sturz aus Kraftmangel)?</label>
       <div class="btn-row">
@@ -518,6 +598,45 @@ input[type=range] {
 
       <label class="field-label">Notiz</label>
       <textarea id="l-note" placeholder="z.B. erster Sturz über Clip war hart, danach lockerer"></textarea>
+    </div>
+
+    <!-- FINGERBOARD FIELDS -->
+    <div class="card" id="fields-fingerboard" style="display:none;">
+      <div class="card-title">Fingerboard</div>
+
+      <label class="field-label">Sätze in dieser Session</label>
+      <div id="fb-entry-list"></div>
+
+      <div class="entry-form" id="fb-entry-form">
+        <label class="field-label">Kante (mm)</label>
+        <select id="fb-edge">
+          <option value="35">35 mm</option>
+          <option value="25">25 mm</option>
+          <option value="20" selected>20 mm</option>
+          <option value="15">15 mm</option>
+          <option value="10">10 mm</option>
+          <option value="6">6 mm</option>
+        </select>
+
+        <label class="field-label">Griffart</label>
+        <select id="fb-gripart">
+          <option value="fullcrimp" selected>Fullcrimp</option>
+          <option value="halfcrimp">Halfcrimp</option>
+          <option value="open">Halboffen</option>
+          <option value="pinch">Pinch</option>
+        </select>
+
+        <label class="field-label">Haltezeit (Sekunden)</label>
+        <input type="number" id="fb-time" min="0" placeholder="z.B. 8">
+
+        <label class="field-label">Zusatz-/Abzugsgewicht (kg, negativ = assistiert)</label>
+        <input type="number" id="fb-load" step="0.5" placeholder="z.B. 0 oder -10">
+
+        <button class="save-btn" id="fb-entry-add-btn" style="background: var(--green); margin-top: 12px;">Satz hinzufügen</button>
+      </div>
+
+      <label class="field-label">Notiz</label>
+      <textarea id="fb-note" placeholder="z.B. rechte Hand etwas schwächer heute"></textarea>
     </div>
 
     <!-- KRAFT FIELDS -->
@@ -718,6 +837,11 @@ input[type=range] {
     </div>
 
     <div class="card">
+      <div class="card-title">Durchschnittsgrad pro Bouldersession</div>
+      <div class="canvas-wrap"><canvas id="chart-boulder-avg-session" role="img" aria-label="Durchschnittlicher Bouldergrad je Trainingssession, basierend auf allen gesendeten Boulder pro Session"></canvas></div>
+    </div>
+
+    <div class="card">
       <div class="card-title">Leadgrad — Verlauf (konstant &amp; maximal)</div>
       <div class="canvas-wrap"><canvas id="chart-lead-grade" role="img" aria-label="Verlauf des Leadgrads, konstant und maximal geklettert, über die Zeit"></canvas></div>
     </div>
@@ -754,10 +878,22 @@ input[type=range] {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
+const BOULDER_SCALE = ['4','4+','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C'];
+const LEAD_SCALE = ['3','4','5A','5B','5C','6A','6A+','6B','6B+','6C','6C+','7A','7A+'];
+
+function gradeToNum(scale, grade) {
+  const i = scale.indexOf(grade);
+  return i === -1 ? null : i;
+}
+
 const STORE_KEY = 'sessions';
 let sessions = [];
 let currentType = null;
 let opts = {};
+let entryOpts = {};
+let tempBoulderEntries = [];
+let tempRouteEntries = [];
+let tempFingerboardEntries = [];
 
 function dateToLabel(dateObj) {
   return dateObj.toLocaleDateString('de-AT', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -837,16 +973,58 @@ const STATUS_KEY = 'status_history';
 let statusHistory = [];
 
 const STATUS_DEFS = {
-  boulder_max:   { label: 'Bouldern Maximalgrad', kind: 'grade' },
-  boulder_const: { label: 'Bouldern konstanter Grad', kind: 'grade' },
-  lead_max:      { label: 'Lead Maximalgrad', kind: 'grade' },
-  lead_const:    { label: 'Lead konstanter Grad', kind: 'grade' },
+  boulder_max:   { label: 'Bouldern Maximalgrad', kind: 'grade', auto: true },
+  boulder_const: { label: 'Bouldern konstanter Grad', kind: 'grade', auto: true },
+  lead_max:      { label: 'Lead Maximalgrad', kind: 'grade', auto: true },
+  lead_const:    { label: 'Lead konstanter Grad', kind: 'grade', auto: true },
   pullups_max:   { label: 'Pull-ups maximal', kind: 'number' },
   bodyweight:    { label: 'Körpergewicht', kind: 'number' },
   hangboard_edge: { label: 'Hangboard Kantengröße', kind: 'number' },
   hangboard_time: { label: 'Hangboard Haltezeit', kind: 'number' },
   hangboard_load: { label: 'Hangboard Zusatzgewicht', kind: 'number' }
 };
+
+const SUCCESS_RESULTS = ['send', 'flash'];
+const FOUR_WEEKS_MS = 28 * 24 * 60 * 60 * 1000;
+
+function computeAutoGrades(sessionType, entriesField, scale) {
+  const cutoff = Date.now() - FOUR_WEEKS_MS;
+  const recentSends = [];
+  sessions.filter(s => s.type === sessionType && new Date(s.date).getTime() >= cutoff).forEach(s => {
+    (s[entriesField] || []).forEach(e => {
+      if (SUCCESS_RESULTS.includes(e.result)) {
+        const num = gradeToNum(scale, e.grade);
+        if (num !== null) recentSends.push(num);
+      }
+    });
+  });
+  if (recentSends.length === 0) return { max: null, avg: null };
+  const maxNum = Math.max(...recentSends);
+  const avgNum = Math.round(recentSends.reduce((a, b) => a + b, 0) / recentSends.length);
+  return { max: scale[maxNum], avg: scale[avgNum] };
+}
+
+function refreshAutoStatus() {
+  const boulderResult = computeAutoGrades('boulder', 'boulders', BOULDER_SCALE);
+  const leadResult = computeAutoGrades('lead', 'routes', LEAD_SCALE);
+  const now = new Date().toISOString();
+  const label = todayStr();
+
+  const updates = [
+    { key: 'boulder_max', value: boulderResult.max },
+    { key: 'boulder_const', value: boulderResult.avg },
+    { key: 'lead_max', value: leadResult.max },
+    { key: 'lead_const', value: leadResult.avg }
+  ];
+
+  updates.forEach(u => {
+    if (u.value === null) return;
+    const latest = latestStatus(u.key);
+    if (latest && latest.value === u.value && latest.autoComputed) return;
+    statusHistory.push({ id: Date.now() + Math.random(), key: u.key, value: u.value, date: now, dateLabel: label, autoComputed: true });
+  });
+  persistStatus();
+}
 
 function loadStatus() {
   try {
@@ -865,10 +1043,6 @@ function seedStatus() {
   const now = new Date().toISOString();
   const label = todayStr();
   statusHistory = [
-    { id: Date.now() - 6, key: 'boulder_max', value: '6C+', date: now, dateLabel: label },
-    { id: Date.now() - 5, key: 'boulder_const', value: '6B+', date: now, dateLabel: label },
-    { id: Date.now() - 4, key: 'lead_max', value: '5C', date: now, dateLabel: label },
-    { id: Date.now() - 3, key: 'lead_const', value: '5B', date: now, dateLabel: label },
     { id: Date.now() - 2, key: 'pullups_max', value: '7', date: now, dateLabel: label },
     { id: Date.now() - 1, key: 'hangboard_edge', value: '20', date: now, dateLabel: label },
     { id: Date.now(), key: 'hangboard_time', value: '8', date: now, dateLabel: label }
@@ -893,11 +1067,21 @@ function renderStatus() {
   Object.keys(STATUS_DEFS).forEach(key => {
     const el = document.getElementById('status-display-' + key);
     if (!el) return;
+    const def = STATUS_DEFS[key];
     const latest = latestStatus(key);
     if (latest) {
-      el.innerHTML = `<span class="val">${latest.value}</span><span class="since">seit ${latest.dateLabel}</span>`;
+      const autoTag = def.auto ? ' <span class="since">(automatisch berechnet, letzte 4 Wochen)</span>' : '';
+      el.innerHTML = `<span class="val">${latest.value}</span><span class="since">seit ${latest.dateLabel}</span>${autoTag}`;
+    } else if (def.auto) {
+      el.innerHTML = `<span class="since">Noch keine Sends in den letzten 4 Wochen erfasst</span>`;
     } else {
       el.innerHTML = `<span class="since">Noch kein Wert erfasst</span>`;
+    }
+    if (def.auto) {
+      const btn = document.querySelector(`.status-save[data-key="${key}"]`);
+      const input = document.getElementById('status-input-' + key);
+      if (btn) { btn.disabled = true; btn.style.opacity = '0.4'; btn.textContent = 'Wird automatisch berechnet'; }
+      if (input) { input.disabled = true; input.style.opacity = '0.4'; }
     }
   });
 }
@@ -947,7 +1131,7 @@ document.querySelectorAll('#session-type-row .choice-btn').forEach(btn => {
     document.querySelectorAll('#session-type-row .choice-btn').forEach(b => b.classList.remove('sel'));
     btn.classList.add('sel');
     currentType = btn.dataset.val;
-    ['boulder','lead','kraft'].forEach(t => {
+    ['boulder','lead','fingerboard','kraft'].forEach(t => {
       document.getElementById('fields-' + t).style.display = (t === currentType) ? 'block' : 'none';
     });
     document.getElementById('rpe-card').style.display = 'block';
@@ -999,6 +1183,15 @@ document.querySelectorAll('.block-opt').forEach(btn => {
   });
 });
 
+document.querySelectorAll('.entry-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const group = btn.dataset.group;
+    document.querySelectorAll(`.entry-opt[data-group="${group}"]`).forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+    entryOpts[group] = btn.dataset.val;
+  });
+});
+
 function bindSlider(rangeId, outId) {
   const r = document.getElementById(rangeId);
   const o = document.getElementById(outId);
@@ -1007,8 +1200,117 @@ function bindSlider(rangeId, outId) {
 bindSlider('l-fear', 'l-fear-val');
 bindSlider('f-rpe', 'f-rpe-val');
 
+const RESULT_LABELS = { send: 'Send', flash: 'Flash', teilversuch: 'Teilversuch', nicht_geschafft: 'Nicht geschafft' };
+const GRIPART_LABELS = { fullcrimp: 'Fullcrimp', halfcrimp: 'Halfcrimp', open: 'Halboffen', pinch: 'Pinch' };
+
+function renderEntryList(listElId, entries, formatFn) {
+  const el = document.getElementById(listElId);
+  if (entries.length === 0) {
+    el.innerHTML = '<div class="entry-empty">Noch keine Einträge — unten hinzufügen</div>';
+    return;
+  }
+  el.innerHTML = entries.map((e, idx) => `
+    <div class="entry-item">
+      <div class="entry-main">
+        ${formatFn(e)}
+      </div>
+      <button class="entry-del" data-list="${listElId}" data-idx="${idx}">&times;</button>
+    </div>
+  `).join('');
+}
+
+function renderBoulderEntries() {
+  renderEntryList('boulder-entry-list', tempBoulderEntries, (e) => {
+    const name = e.name ? `${e.name} — ` : '';
+    return `<div>${name}<strong>${e.grade}</strong> · ${RESULT_LABELS[e.result] || e.result}</div><div class="entry-meta">${e.attempts || '?'} Versuche</div>`;
+  });
+}
+function renderRouteEntries() {
+  renderEntryList('route-entry-list', tempRouteEntries, (e) => {
+    const name = e.name ? `${e.name} — ` : '';
+    return `<div>${name}<strong>${e.grade}</strong> · ${RESULT_LABELS[e.result] || e.result}</div><div class="entry-meta">${e.attempts || '?'} Versuche</div>`;
+  });
+}
+function renderFingerboardEntries() {
+  renderEntryList('fb-entry-list', tempFingerboardEntries, (e) => {
+    return `<div>${e.edge}mm · ${GRIPART_LABELS[e.gripart] || e.gripart}</div><div class="entry-meta">${e.time}s · ${e.load > 0 ? '+' : ''}${e.load}kg</div>`;
+  });
+}
+
+document.getElementById('boulder-entry-add-btn').addEventListener('click', () => {
+  const grade = document.getElementById('be-grade').value;
+  const attempts = document.getElementById('be-attempts').value;
+  const result = entryOpts['be-result'];
+  if (!result) { showToast('Bitte Ergebnis auswählen'); return; }
+  tempBoulderEntries.push({
+    name: document.getElementById('be-name').value || '',
+    grade, attempts, result
+  });
+  document.getElementById('be-name').value = '';
+  document.getElementById('be-attempts').value = '';
+  document.querySelectorAll('.entry-opt[data-group="be-result"]').forEach(b => b.classList.remove('sel'));
+  delete entryOpts['be-result'];
+  renderBoulderEntries();
+});
+
+document.getElementById('route-entry-add-btn').addEventListener('click', () => {
+  const grade = document.getElementById('re-grade').value;
+  const attempts = document.getElementById('re-attempts').value;
+  const result = entryOpts['re-result'];
+  if (!result) { showToast('Bitte Ergebnis auswählen'); return; }
+  tempRouteEntries.push({
+    name: document.getElementById('re-name').value || '',
+    grade, attempts, result
+  });
+  document.getElementById('re-name').value = '';
+  document.getElementById('re-attempts').value = '';
+  document.querySelectorAll('.entry-opt[data-group="re-result"]').forEach(b => b.classList.remove('sel'));
+  delete entryOpts['re-result'];
+  renderRouteEntries();
+});
+
+document.getElementById('fb-entry-add-btn').addEventListener('click', () => {
+  const edge = document.getElementById('fb-edge').value;
+  const gripart = document.getElementById('fb-gripart').value;
+  const time = document.getElementById('fb-time').value;
+  const load = document.getElementById('fb-load').value || '0';
+  if (!time) { showToast('Bitte Haltezeit eingeben'); return; }
+  tempFingerboardEntries.push({ edge, gripart, time, load });
+  document.getElementById('fb-time').value = '';
+  document.getElementById('fb-load').value = '';
+  renderFingerboardEntries();
+});
+
+document.addEventListener('click', (ev) => {
+  if (ev.target.classList.contains('entry-del')) {
+    const listId = ev.target.dataset.list;
+    const idx = parseInt(ev.target.dataset.idx, 10);
+    if (listId === 'boulder-entry-list') { tempBoulderEntries.splice(idx, 1); renderBoulderEntries(); }
+    if (listId === 'route-entry-list') { tempRouteEntries.splice(idx, 1); renderRouteEntries(); }
+    if (listId === 'fb-entry-list') { tempFingerboardEntries.splice(idx, 1); renderFingerboardEntries(); }
+  }
+});
+
+renderBoulderEntries();
+renderRouteEntries();
+renderFingerboardEntries();
+
 document.getElementById('save-btn').addEventListener('click', async () => {
   if (!currentType) return;
+
+  if (currentType === 'boulder' && tempBoulderEntries.length === 0) {
+    showToast('Bitte mindestens einen Boulder hinzufügen');
+    return;
+  }
+  if (currentType === 'lead' && tempRouteEntries.length === 0) {
+    showToast('Bitte mindestens eine Route hinzufügen');
+    return;
+  }
+  if (currentType === 'fingerboard' && tempFingerboardEntries.length === 0) {
+    showToast('Bitte mindestens einen Satz hinzufügen');
+    return;
+  }
+
   const entry = {
     id: Date.now(),
     type: currentType,
@@ -1018,18 +1320,20 @@ document.getElementById('save-btn').addEventListener('click', async () => {
   };
 
   if (currentType === 'boulder') {
-    entry.grade = document.getElementById('b-grade').value;
+    entry.boulders = tempBoulderEntries.map(e => ({ ...e }));
     entry.blocks = blockSelections['b-blocks'] ? [...blockSelections['b-blocks']] : [];
-    entry.attempts = document.getElementById('b-attempts').value || null;
     entry.hangboard = opts['b-hang'] || null;
     entry.note = document.getElementById('b-note').value || '';
   } else if (currentType === 'lead') {
+    entry.routes = tempRouteEntries.map(e => ({ ...e }));
     entry.stage = document.getElementById('l-stage').value;
     entry.falls = document.getElementById('l-falls').value || '0';
     entry.fear = parseInt(document.getElementById('l-fear').value, 10);
-    entry.grade = document.getElementById('l-grade').value;
     entry.complete = opts['l-complete'] || null;
     entry.note = document.getElementById('l-note').value || '';
+  } else if (currentType === 'fingerboard') {
+    entry.sets = tempFingerboardEntries.map(e => ({ ...e }));
+    entry.note = document.getElementById('fb-note').value || '';
   } else if (currentType === 'kraft') {
     entry.blocks = blockSelections['k-blocks'] ? [...blockSelections['k-blocks']] : [];
     entry.pullups = document.getElementById('k-pullups').value || null;
@@ -1038,20 +1342,32 @@ document.getElementById('save-btn').addEventListener('click', async () => {
 
   sessions.unshift(entry);
   persistSessions();
+  if (currentType === 'boulder' || currentType === 'lead') {
+    refreshAutoStatus();
+  }
   showToast('Session gespeichert');
   resetForm();
   renderHistory();
+  renderStatus();
   renderStats();
 });
 
 function resetForm() {
   currentType = null;
   opts = {};
+  entryOpts = {};
   blockSelections = {};
+  tempBoulderEntries = [];
+  tempRouteEntries = [];
+  tempFingerboardEntries = [];
+  renderBoulderEntries();
+  renderRouteEntries();
+  renderFingerboardEntries();
   document.querySelectorAll('#session-type-row .choice-btn').forEach(b => b.classList.remove('sel'));
   document.querySelectorAll('.opt').forEach(b => b.classList.remove('sel','blue','green'));
+  document.querySelectorAll('.entry-opt').forEach(b => b.classList.remove('sel'));
   document.querySelectorAll('.block-opt').forEach(b => b.classList.remove('sel'));
-  ['boulder','lead','kraft'].forEach(t => document.getElementById('fields-' + t).style.display = 'none');
+  ['boulder','lead','fingerboard','kraft'].forEach(t => document.getElementById('fields-' + t).style.display = 'none');
   document.getElementById('rpe-card').style.display = 'none';
   document.getElementById('save-btn').style.display = 'none';
   document.getElementById('b-attempts').value = '';
@@ -1087,7 +1403,7 @@ document.getElementById('clear-all-btn').addEventListener('click', async () => {
 });
 
 function typeLabel(t) {
-  return { boulder: 'Bouldern', lead: 'Lead', kraft: 'Kraft', lead_blocked: 'Ausfall' }[t] || t;
+  return { boulder: 'Bouldern', lead: 'Lead', fingerboard: 'Fingerboard', kraft: 'Kraft', lead_blocked: 'Ausfall' }[t] || t;
 }
 
 function renderHistory() {
@@ -1099,20 +1415,34 @@ function renderHistory() {
   }
   list.innerHTML = filtered.map(s => {
     let tags = '';
-    let gradeHtml = '';
+    let detailHtml = '';
     const blockLabels = { A: 'Block A Dynamik', B: 'Block B Maximalkraft', C: 'Block C Volumen', zug: 'Zugkraft', antagonist: 'Antagonisten', prophylaxe: 'Prophylaxe', core: 'Core' };
     const stageLabels = { '0': 'Kein Sturztraining', '1': 'Stufe 1', '2': 'Stufe 2', '3': 'Stufe 3', '4': 'Stufe 4', '5': 'Stufe 5' };
+    const resultShort = { send: 'Send', flash: 'Flash', teilversuch: 'Teilvers.', nicht_geschafft: 'Nicht gesch.' };
+
     if (s.type === 'boulder') {
-      gradeHtml = `<span class="grade-pill gp-boulder">${s.grade}</span>`;
+      const list2 = s.boulders || [];
+      detailHtml = list2.map(b => {
+        const name = b.name ? `${b.name}: ` : '';
+        return `<div class="entry-line"><span class="grade-pill gp-boulder">${b.grade}</span> ${name}${resultShort[b.result] || ''} · ${b.attempts || '?'} Vers.</div>`;
+      }).join('');
       (s.blocks || []).forEach(b => tags += `<span class="tag t-dyn">${blockLabels[b] || b}</span>`);
-      if (s.attempts) tags += `<span class="tag">${s.attempts} Versuche</span>`;
       if (s.hangboard === 'ja') tags += '<span class="tag">Hangboard</span>';
     } else if (s.type === 'lead') {
-      gradeHtml = `<span class="grade-pill gp-route">${s.grade}</span>`;
+      const list2 = s.routes || [];
+      detailHtml = list2.map(r => {
+        const name = r.name ? `${r.name}: ` : '';
+        return `<div class="entry-line"><span class="grade-pill gp-route">${r.grade}</span> ${name}${resultShort[r.result] || ''} · ${r.attempts || '?'} Vers.</div>`;
+      }).join('');
       if (s.stage !== null && s.stage !== undefined) tags += `<span class="tag t-fear">${stageLabels[s.stage] || ''}</span>`;
       if (s.fear !== null && s.fear !== undefined) tags += `<span class="tag t-fear">Angst ${s.fear}/10</span>`;
       if (s.falls && s.falls !== '0') tags += `<span class="tag">${s.falls} Stürze</span>`;
       if (s.complete === 'ja') tags += '<span class="tag t-end">Durchgeklettert</span>';
+    } else if (s.type === 'fingerboard') {
+      const list2 = s.sets || [];
+      detailHtml = list2.map(f => {
+        return `<div class="entry-line">${f.edge}mm ${GRIPART_LABELS[f.gripart] || f.gripart} · ${f.time}s · ${parseFloat(f.load) > 0 ? '+' : ''}${f.load}kg</div>`;
+      }).join('');
     } else if (s.type === 'kraft') {
       (s.blocks || []).forEach(b => tags += `<span class="tag t-end">${blockLabels[b] || b}</span>`);
       if (s.pullups) tags += `<span class="tag">${s.pullups} Pull-ups</span>`;
@@ -1122,7 +1452,8 @@ function renderHistory() {
       <div class="session-item">
         <div class="session-date">${s.dateLabel}</div>
         <div class="session-body">
-          <div>${typeLabel(s.type)} ${gradeHtml}</div>
+          <div>${typeLabel(s.type)}</div>
+          ${detailHtml ? `<div class="entry-detail">${detailHtml}</div>` : ''}
           <div class="session-tags">${tags}</div>
           ${s.note ? `<div class="note-text">${s.note}</div>` : ''}
         </div>
@@ -1136,21 +1467,15 @@ function renderHistory() {
       const id = parseInt(btn.dataset.id, 10);
       sessions = sessions.filter(s => s.id !== id);
       persistSessions();
+      refreshAutoStatus();
       renderHistory();
+      renderStatus();
       renderStats();
     });
   });
 }
 
-let chartPullups, chartFear, chartFreq, chartBoulderGrade, chartLeadGrade;
-
-const BOULDER_SCALE = ['4','4+','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C'];
-const LEAD_SCALE = ['3','4','5A','5B','5C','6A','6A+','6B','6B+','6C','6C+','7A','7A+'];
-
-function gradeToNum(scale, grade) {
-  const i = scale.indexOf(grade);
-  return i === -1 ? null : i;
-}
+let chartPullups, chartFear, chartFreq, chartBoulderGrade, chartLeadGrade, chartBoulderAvgSession;
 
 function isoWeek(dateObj) {
   const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
@@ -1265,6 +1590,63 @@ function renderStats() {
     }
   });
 
+  const boulderSessionsSorted = sessions.filter(s => s.type === 'boulder' && (s.boulders || []).length > 0)
+    .slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+  const avgSessionLabels = boulderSessionsSorted.map(s => s.dateLabel.split(',')[1]?.trim() || s.dateLabel);
+  const avgSessionData = boulderSessionsSorted.map(s => {
+    const sendNums = (s.boulders || [])
+      .filter(b => SUCCESS_RESULTS.includes(b.result))
+      .map(b => gradeToNum(BOULDER_SCALE, b.grade))
+      .filter(n => n !== null);
+    if (sendNums.length === 0) return null;
+    return sendNums.reduce((a, b) => a + b, 0) / sendNums.length;
+  });
+
+  if (chartBoulderAvgSession) chartBoulderAvgSession.destroy();
+  chartBoulderAvgSession = new Chart(document.getElementById('chart-boulder-avg-session'), {
+    type: 'line',
+    data: {
+      labels: avgSessionLabels.length ? avgSessionLabels : ['Noch keine Daten'],
+      datasets: [{
+        label: 'Ø Grad gesendete Boulder',
+        data: avgSessionData,
+        borderColor: '#C4622E',
+        backgroundColor: 'rgba(196,98,46,0.15)',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: '#C4622E',
+        fill: true,
+        tension: 0.25,
+        spanGaps: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const v = ctx.raw;
+              if (v === null) return 'Keine Sends';
+              const lower = BOULDER_SCALE[Math.floor(v)];
+              const upper = BOULDER_SCALE[Math.ceil(v)];
+              return lower === upper ? `Ø ${lower}` : `Ø zwischen ${lower} und ${upper}`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          min: 0, max: BOULDER_SCALE.length - 1,
+          ticks: { color: '#A8A296', font: { size: 11 }, callback: (v) => BOULDER_SCALE[v] || '' },
+          grid: { color: '#3A3830' }
+        },
+        x: { ticks: { color: '#A8A296', font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
   const leadMaxSeries = statusSeries('lead_max');
   const leadConstSeries = statusSeries('lead_const');
   const leadLabels = [...new Set([...leadMaxSeries, ...leadConstSeries].map(s => s.dateLabel.split(',')[1]?.trim() || s.dateLabel))];
@@ -1406,7 +1788,7 @@ function renderStats() {
 document.getElementById('md-export-btn').addEventListener('click', () => {
   const blockLabels = { A: 'Block A Dynamik', B: 'Block B Maximalkraft', C: 'Block C Volumen', zug: 'Zugkraft', antagonist: 'Antagonisten', prophylaxe: 'Prophylaxe', core: 'Core' };
   const stageLabels = { '0': 'Kein Sturztraining', '1': 'Stufe 1 (Sturz unterhalb Exe)', '2': 'Stufe 2 (Hüfthöhe)', '3': 'Stufe 3 (Knie über Exe)', '4': 'Stufe 4 (vor nächster Exe)', '5': 'Stufe 5 (integriert)' };
-  const typeLabels = { boulder: 'Bouldern', lead: 'Lead', kraft: 'Kraft/Heimtraining', lead_blocked: 'Lead nicht möglich (Partnerin)' };
+  const typeLabels = { boulder: 'Bouldern', lead: 'Lead', fingerboard: 'Fingerboard', kraft: 'Kraft/Heimtraining', lead_blocked: 'Lead nicht möglich (Partnerin)' };
 
   let md = '# Klettertraining — Status & Verlauf\n\n';
   md += '_Exportiert: ' + new Date().toLocaleString('de-AT') + '_\n\n';
@@ -1428,16 +1810,25 @@ document.getElementById('md-export-btn').addEventListener('click', () => {
     sorted.forEach(s => {
       md += `### ${s.dateLabel} — ${typeLabels[s.type] || s.type}\n`;
       if (s.type === 'boulder') {
-        md += `- Grad: ${s.grade}\n`;
         if (s.blocks && s.blocks.length) md += `- Blöcke: ${s.blocks.map(b => blockLabels[b] || b).join(', ')}\n`;
-        if (s.attempts) md += `- Versuche bis Send: ${s.attempts}\n`;
+        (s.boulders || []).forEach(b => {
+          const name = b.name ? ` "${b.name}"` : '';
+          md += `- Boulder${name}: ${b.grade}, ${RESULT_LABELS[b.result] || b.result}, ${b.attempts || '?'} Versuche\n`;
+        });
         if (s.hangboard === 'ja') md += `- Hangboard durchgeführt: Ja\n`;
       } else if (s.type === 'lead') {
-        md += `- Grad: ${s.grade}\n`;
         if (s.stage !== undefined && s.stage !== null) md += `- Sturztraining: ${stageLabels[s.stage] || s.stage}\n`;
         if (s.falls) md += `- Kontrollierte Stürze: ${s.falls}\n`;
         if (s.fear !== undefined && s.fear !== null) md += `- Angstlevel: ${s.fear}/10\n`;
+        (s.routes || []).forEach(r => {
+          const name = r.name ? ` "${r.name}"` : '';
+          md += `- Route${name}: ${r.grade}, ${RESULT_LABELS[r.result] || r.result}, ${r.attempts || '?'} Versuche\n`;
+        });
         if (s.complete === 'ja') md += `- Route komplett durchgeklettert: Ja\n`;
+      } else if (s.type === 'fingerboard') {
+        (s.sets || []).forEach(f => {
+          md += `- Satz: ${f.edge}mm, ${GRIPART_LABELS[f.gripart] || f.gripart}, ${f.time}s, ${parseFloat(f.load) > 0 ? '+' : ''}${f.load}kg\n`;
+        });
       } else if (s.type === 'kraft') {
         if (s.blocks && s.blocks.length) md += `- Bausteine: ${s.blocks.map(b => blockLabels[b] || b).join(', ')}\n`;
         if (s.pullups) md += `- Pull-ups: ${s.pullups}\n`;
@@ -1535,6 +1926,8 @@ document.getElementById('diag-btn').addEventListener('click', () => {
 function initApp() {
   loadSessions();
   loadStatus();
+  refreshAutoStatus();
+  renderStatus();
   renderStats();
 }
 initApp();
