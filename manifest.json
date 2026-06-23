@@ -1,6 +1,6 @@
 {
   "name": "Sturz & Stein Logbuch",
-  "short_name": "Klettern",
+  "short_name": "Sturz & Stein",
   "description": "Persönliches Klettertraining-Logbuch",
   "start_url": "./index.html",
   "scope": "./",
