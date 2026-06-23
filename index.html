@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logbuch</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1C1B19">
+<style>
+@font-face {
+  font-family: 'Oswald';
+  src: local('Oswald');
+}
+:root {
+  --bg: #1C1B19;
+  --bg-raised: #25241F;
+  --bg-input: #2C2B25;
+  --line: #3A3830;
+  --text: #EDE8DF;
+  --text-dim: #A8A296;
+  --text-faint: #6E695E;
+  --orange: #C4622E;
+  --orange-dim: #6B3A1F;
+  --green: #6B8A6D;
+  --green-dim: #34402F;
+  --blue: #5B87A0;
+  --blue-dim: #2A3A42;
+  --red: #B5483F;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 80px;
+}
+.app { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+.head {
+  padding: 24px 16px 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.head h1 {
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.head .sub {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 10;
+}
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 12px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: inherit;
+}
+.tab.active {
+  color: var(--orange);
+  border-bottom-color: var(--orange);
+}
+.view { display: none; padding: 20px 0 0; }
+.view.active { display: block; }
+
+.card {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.choice-btn {
+  flex: 1;
+  min-width: 70px;
+  background: var(--bg-input);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  padding: 10px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+}
+.choice-btn.sel {
+  background: var(--orange-dim);
+  border-color: var(--orange);
+  color: var(--text);
+}
+.choice-btn.sel.blue { background: var(--blue-dim); border-color: var(--blue); }
+.choice-btn.sel.green { background: var(--green-dim); border-color: var(--green); }
+
+label.field-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+label.field-label:first-child { margin-top: 0; }
+
+input[type=text], input[type=number], input[type=date], textarea, select {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 5px;
+  font-size: 15px;
+  font-family: inherit;
+}
+input[type=date] {
+  color-scheme: dark;
+}
+textarea { resize: vertical; min-height: 60px; }
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+  height: 28px;
+}
+
+.slider-row { display: flex; align-items: center; gap: 12px; }
+.slider-val {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  min-width: 28px;
+  text-align: center;
+  color: var(--orange);
+}
+
+.grade-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+  position: relative;
+}
+.grade-pill::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  bottom: -1px;
+  width: 4px;
+  background: currentColor;
+  border-radius: 3px 0 0 3px;
+}
+.gp-boulder { background: var(--orange-dim); color: #E8A580; padding-left: 14px; }
+.gp-route { background: var(--blue-dim); color: #9CC2D8; padding-left: 14px; }
+
+.session-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+.session-item:last-child { border-bottom: none; }
+.session-meta { font-size: 12px; color: var(--text-faint); margin-top: 4px; }
+.session-date { font-weight: 600; font-size: 13px; color: var(--text-dim); min-width: 64px; }
+.session-body { flex: 1; }
+.session-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tag {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--bg-input);
+  color: var(--text-dim);
+}
+.tag.t-fear { background: var(--blue-dim); color: #9CC2D8; }
+.tag.t-dyn { background: var(--orange-dim); color: #E8A580; }
+.tag.t-end { background: var(--green-dim); color: #A9C4AB; }
+
+.del-btn {
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+  line-height: 1;
+}
+
+.save-btn {
+  width: 100%;
+  background: var(--orange);
+  color: #1C1B19;
+  border: none;
+  padding: 14px;
+  border-radius: 5px;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.save-btn:active { opacity: 0.85; }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px;
+}
+.stat-num {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  color: var(--orange);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-top: 4px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-faint);
+  font-size: 14px;
+}
+
+.chip-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.chip {
+  background: var(--bg-input);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.chip.sel { background: var(--green-dim); border-color: var(--green); color: var(--text); }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--green-dim);
+  border: 1px solid var(--green);
+  color: var(--text);
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+  z-index: 50;
+  max-width: 90%;
+  text-align: center;
+  word-break: break-word;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.confirm-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 24px;
+}
+.confirm-overlay.show { display: flex; }
+.confirm-box {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 360px;
+  width: 100%;
+}
+.confirm-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+.confirm-buttons {
+  display: flex;
+  gap: 10px;
+}
+.confirm-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Oswald', sans-serif;
+}
+.confirm-cancel { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); }
+.confirm-ok { background: var(--red); color: var(--text); }
+
+.canvas-wrap { position: relative; height: 200px; margin-top: 10px; }
+
+.note-text {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 6px;
+  font-style: italic;
+}
+
+.section-spacer { height: 24px; }
+
+.status-current {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.status-current .val {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--green);
+}
+.status-current .since {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="head">
+    <h1>Sturz &amp; Stein</h1>
+    <div class="sub">Kletterlogbuch — Saison 2026</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-view="log">Eintragen</button>
+    <button class="tab" data-view="status">Status</button>
+    <button class="tab" data-view="history">Verlauf</button>
+    <button class="tab" data-view="stats">Auswertung</button>
+  </div>
+
+  <!-- LOG VIEW -->
+  <div class="view active" id="view-log">
+
+    <div class="card">
+      <div class="card-title">Session-Typ</div>
+      <div class="btn-row" id="session-type-row">
+        <button class="choice-btn" data-val="boulder">Bouldern</button>
+        <button class="choice-btn" data-val="lead">Lead / Seil</button>
+        <button class="choice-btn" data-val="kraft">Kraft / Mobility</button>
+      </div>
+      <div class="btn-row" style="margin-top: 8px;">
+        <button class="choice-btn" data-val="lead_blocked" style="flex: 1;">Lead nicht möglich (Partnerin)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Datum</div>
+      <input type="date" id="f-date-picker">
+      <input type="hidden" id="f-date">
+    </div>
+
+    <!-- BOULDER FIELDS -->
+    <div class="card" id="fields-boulder" style="display:none;">
+      <div class="card-title">Bouldern</div>
+
+      <label class="field-label">Durchgeführte Blöcke (Mehrfachauswahl)</label>
+      <div class="btn-row" id="b-blocks-row">
+        <button class="choice-btn block-opt" data-group="b-blocks" data-val="A">A — Dynamik</button>
+        <button class="choice-btn block-opt" data-group="b-blocks" data-val="B">B — Maximalkraft</button>
+        <button class="choice-btn block-opt" data-group="b-blocks" data-val="C">C — Volumen</button>
+      </div>
+
+      <label class="field-label">Höchster geschaffter Grad</label>
+      <select id="b-grade">
+        <option value="5">5</option>
+        <option value="5+">5+</option>
+        <option value="6A">6A</option>
+        <option value="6A+">6A+</option>
+        <option value="6B" selected>6B</option>
+        <option value="6B+">6B+</option>
+        <option value="6C">6C</option>
+        <option value="6C+">6C+</option>
+        <option value="7A">7A</option>
+        <option value="7A+">7A+</option>
+        <option value="7B">7B</option>
+      </select>
+
+      <label class="field-label">Anzahl Versuche bis Send (Topgrad)</label>
+      <input type="number" id="b-attempts" min="1" placeholder="z.B. 6">
+
+      <label class="field-label">Hangboard im Anschluss durchgeführt?</label>
+      <div class="btn-row">
+        <button class="choice-btn opt green-opt" data-group="b-hang" data-val="ja">Ja</button>
+        <button class="choice-btn opt green-opt" data-group="b-hang" data-val="nein">Nein</button>
+      </div>
+
+      <label class="field-label">Notiz (Beta, Schwachstelle, Gefühl)</label>
+      <textarea id="b-note" placeholder="z.B. Compression-Moves laufen noch zäh"></textarea>
+    </div>
+
+    <!-- LEAD FIELDS -->
+    <div class="card" id="fields-lead" style="display:none;">
+      <div class="card-title">Lead / Sturztraining</div>
+
+      <label class="field-label">Sturztraining-Stufe (siehe Trainingsplan Abschnitt 4)</label>
+      <select id="l-stage">
+        <option value="1">Stufe 1 — Sturz unterhalb der Exe</option>
+        <option value="2">Stufe 2 — Sturz auf Hüfthöhe</option>
+        <option value="3">Stufe 3 — Sturz von Knie-Höhe über der Exe</option>
+        <option value="4">Stufe 4 — Sturz kurz vor nächster Exe</option>
+        <option value="5">Stufe 5 — Integriert ins normale Klettern</option>
+        <option value="0">Kein Sturztraining diese Session</option>
+      </select>
+
+      <label class="field-label">Kontrollierte Stürze (bewusst, nicht abgerutscht)</label>
+      <input type="number" id="l-falls" min="0" placeholder="z.B. 8">
+
+      <label class="field-label">Angstlevel beim Sturz (0 = entspannt, 10 = Panik)</label>
+      <div class="slider-row">
+        <input type="range" id="l-fear" min="0" max="10" value="5" step="1">
+        <span class="slider-val" id="l-fear-val">5</span>
+      </div>
+
+      <label class="field-label">Höchster Grad geklettert (Vorstieg)</label>
+      <select id="l-grade">
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5A">5A</option>
+        <option value="5B">5B</option>
+        <option value="5C">5C</option>
+        <option value="6A" selected>6A</option>
+        <option value="6A+">6A+</option>
+        <option value="6B">6B</option>
+        <option value="6B+">6B+</option>
+        <option value="6C">6C</option>
+      </select>
+
+      <label class="field-label">Route komplett durchgeklettert (kein Sturz aus Kraftmangel)?</label>
+      <div class="btn-row">
+        <button class="choice-btn opt blue-opt" data-group="l-complete" data-val="ja">Ja</button>
+        <button class="choice-btn opt blue-opt" data-group="l-complete" data-val="nein">Nein</button>
+      </div>
+
+      <label class="field-label">Notiz</label>
+      <textarea id="l-note" placeholder="z.B. erster Sturz über Clip war hart, danach lockerer"></textarea>
+    </div>
+
+    <!-- KRAFT FIELDS -->
+    <div class="card" id="fields-kraft" style="display:none;">
+      <div class="card-title">Kraft / Mobility (Heimtraining)</div>
+
+      <label class="field-label">Durchgeführte Bausteine (Mehrfachauswahl)</label>
+      <div class="btn-row" id="k-blocks-row" style="flex-wrap: wrap;">
+        <button class="choice-btn block-opt" data-group="k-blocks" data-val="zug" style="flex: 1 1 45%;">Zugkraft</button>
+        <button class="choice-btn block-opt" data-group="k-blocks" data-val="antagonist" style="flex: 1 1 45%;">Antagonisten</button>
+        <button class="choice-btn block-opt" data-group="k-blocks" data-val="prophylaxe" style="flex: 1 1 45%;">Prophylaxe</button>
+        <button class="choice-btn block-opt" data-group="k-blocks" data-val="core" style="flex: 1 1 45%;">Core</button>
+      </div>
+
+      <label class="field-label">Pull-ups strikt, max. Wiederholungen heute</label>
+      <input type="number" id="k-pullups" min="0" placeholder="z.B. 9">
+
+      <label class="field-label">Notiz</label>
+      <textarea id="k-note" placeholder="z.B. Schulter-Außenrotation 3x15, Plank 3x45s"></textarea>
+    </div>
+
+    <!-- COMMON RPE -->
+    <div class="card" id="rpe-card" style="display:none;">
+      <div class="card-title">Belastung</div>
+      <label class="field-label">RPE — gefühlte Anstrengung (1 = leicht, 10 = maximal)</label>
+      <div class="slider-row">
+        <input type="range" id="f-rpe" min="1" max="10" value="6" step="1">
+        <span class="slider-val" id="f-rpe-val">6</span>
+      </div>
+    </div>
+
+    <button class="save-btn" id="save-btn" style="display:none;">Session speichern</button>
+  </div>
+
+  <!-- STATUS VIEW -->
+  <div class="view" id="view-status">
+    <div class="card">
+      <div class="card-title">Bouldern — Maximalgrad</div>
+      <div class="status-current" id="status-display-boulder_max"></div>
+      <label class="field-label">Neuer Wert</label>
+      <select id="status-input-boulder_max">
+        <option value="5">5</option><option value="5+">5+</option>
+        <option value="6A">6A</option><option value="6A+">6A+</option>
+        <option value="6B">6B</option><option value="6B+">6B+</option>
+        <option value="6C">6C</option><option value="6C+">6C+</option>
+        <option value="7A">7A</option><option value="7A+">7A+</option>
+        <option value="7B">7B</option>
+      </select>
+      <button class="save-btn status-save" data-key="boulder_max" data-label="Bouldern Maximalgrad">Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bouldern — konstanter Grad</div>
+      <div class="status-current" id="status-display-boulder_const"></div>
+      <label class="field-label">Neuer Wert</label>
+      <select id="status-input-boulder_const">
+        <option value="5">5</option><option value="5+">5+</option>
+        <option value="6A">6A</option><option value="6A+">6A+</option>
+        <option value="6B">6B</option><option value="6B+">6B+</option>
+        <option value="6C">6C</option><option value="6C+">6C+</option>
+        <option value="7A">7A</option><option value="7A+">7A+</option>
+        <option value="7B">7B</option>
+      </select>
+      <button class="save-btn status-save" data-key="boulder_const" data-label="Bouldern konstanter Grad">Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Lead — Maximalgrad</div>
+      <div class="status-current" id="status-display-lead_max"></div>
+      <label class="field-label">Neuer Wert</label>
+      <select id="status-input-lead_max">
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
+        <option value="6A">6A</option><option value="6A+">6A+</option>
+        <option value="6B">6B</option><option value="6B+">6B+</option><option value="6C">6C</option>
+      </select>
+      <button class="save-btn status-save" data-key="lead_max" data-label="Lead Maximalgrad">Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Lead — konstanter Grad</div>
+      <div class="status-current" id="status-display-lead_const"></div>
+      <label class="field-label">Neuer Wert</label>
+      <select id="status-input-lead_const">
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option>
+        <option value="6A">6A</option><option value="6A+">6A+</option>
+        <option value="6B">6B</option><option value="6B+">6B+</option><option value="6C">6C</option>
+      </select>
+      <button class="save-btn status-save" data-key="lead_const" data-label="Lead konstanter Grad">Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pull-ups — maximal strikt</div>
+      <div class="status-current" id="status-display-pullups_max"></div>
+      <label class="field-label">Neuer Wert</label>
+      <input type="number" id="status-input-pullups_max" min="0" placeholder="z.B. 9">
+      <button class="save-btn status-save" data-key="pullups_max" data-label="Pull-ups maximal">Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Körpergewicht (kg)</div>
+      <div class="status-current" id="status-display-bodyweight"></div>
+      <label class="field-label">Neuer Wert</label>
+      <input type="number" id="status-input-bodyweight" min="0" step="0.1" placeholder="z.B. 82.5">
+      <button class="save-btn status-save" data-key="bodyweight" data-label="Körpergewicht">Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hangboard — Kantengröße (mm)</div>
+      <div class="status-current" id="status-display-hangboard_edge"></div>
+      <label class="field-label">Neuer Wert</label>
+      <select id="status-input-hangboard_edge">
+        <option value="35">35 mm</option>
+        <option value="25">25 mm</option>
+        <option value="20" selected>20 mm</option>
+        <option value="15">15 mm</option>
+        <option value="10">10 mm</option>
+        <option value="6">6 mm</option>
+      </select>
+      <button class="save-btn status-save" data-key="hangboard_edge" data-label="Hangboard Kantengröße">Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hangboard — Haltezeit Fullcrimp (Sekunden, Körpergewicht)</div>
+      <div class="status-current" id="status-display-hangboard_time"></div>
+      <label class="field-label">Neuer Wert</label>
+      <input type="number" id="status-input-hangboard_time" min="0" step="1" placeholder="z.B. 8">
+      <button class="save-btn status-save" data-key="hangboard_time" data-label="Hangboard Haltezeit">Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hangboard — Zusatz-/Abzugsgewicht (kg)</div>
+      <div class="status-current" id="status-display-hangboard_load"></div>
+      <label class="field-label">Neuer Wert (negativ = Bodyweight assistiert, z.B. mit Band)</label>
+      <input type="number" id="status-input-hangboard_load" step="0.5" placeholder="z.B. 0 oder -10">
+      <button class="save-btn status-save" data-key="hangboard_load" data-label="Hangboard Zusatzgewicht">Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Für Coach-Besprechung exportieren</div>
+      <div class="note-text" style="margin-bottom: 12px;">
+        Erstellt eine lesbare Markdown-Zusammenfassung aller Sessions und Status-Werte. Text kopieren und im Chat mit Claude einfügen, um Training zu besprechen.
+      </div>
+      <button class="save-btn" id="md-export-btn" style="background: var(--orange);">Markdown erstellen</button>
+      <textarea id="md-export-output" readonly style="min-height: 160px; font-size: 11px; font-family: monospace; margin-top: 12px;" placeholder="Hier erscheint die Markdown-Zusammenfassung nach Klick"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Backup (Export / Import)</div>
+      <div class="note-text" style="margin-bottom: 12px;">
+        Reine Datensicherung für dieses Gerät — z.B. bevor du Browserdaten löschst. Export kopiert den kompletten Rohdatenbestand; Import ersetzt den lokalen Stand komplett.
+      </div>
+      <button class="save-btn" id="export-btn" style="background: var(--blue);">Daten exportieren (Backup)</button>
+
+      <label class="field-label" style="margin-top: 20px;">Exportierter Text (zum Kopieren)</label>
+      <textarea id="export-output" readonly style="min-height: 100px; font-size: 11px; font-family: monospace;" placeholder="Hier erscheint der Export-Text nach Klick auf 'Daten exportieren'"></textarea>
+
+      <label class="field-label">Import — Text hier einfügen</label>
+      <textarea id="import-input" style="min-height: 100px; font-size: 11px; font-family: monospace;" placeholder="Exportierten Text hier einfügen"></textarea>
+      <button class="save-btn" id="import-btn" style="background: var(--red); margin-top: 8px;">Daten importieren (überschreibt lokalen Stand)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Speicher-Diagnose</div>
+      <div class="note-text" style="margin-bottom: 12px;">
+        Zeigt, wie viele Sessions und Status-Einträge aktuell im Browser-Speicher dieser Datei abgelegt sind.
+      </div>
+      <button class="save-btn" id="diag-btn" style="background: var(--green-dim); border: 1px solid var(--green); color: var(--text);">Speicher jetzt prüfen</button>
+      <textarea id="diag-output" readonly style="min-height: 100px; font-size: 11px; font-family: monospace; margin-top: 12px;" placeholder="Ergebnis erscheint hier nach Klick auf 'Speicher jetzt prüfen'"></textarea>
+    </div>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div class="view" id="view-history">
+    <div class="card" style="padding: 10px 12px;">
+      <div class="chip-row" style="margin-top:0;" id="filter-row">
+        <span class="chip sel" data-filter="all">Alle</span>
+        <span class="chip" data-filter="boulder">Bouldern</span>
+        <span class="chip" data-filter="lead">Lead</span>
+        <span class="chip" data-filter="kraft">Kraft</span>
+        <span class="chip" data-filter="lead_blocked">Ausfälle</span>
+      </div>
+    </div>
+    <div class="card" id="history-list">
+      <div class="empty-state">Noch keine Einträge. Lege deine erste Session unter "Eintragen" an.</div>
+    </div>
+    <button class="save-btn" id="clear-all-btn" style="background: var(--red); margin-top: 4px;">Alle Sessions löschen</button>
+  </div>
+
+  <!-- STATS VIEW -->
+  <div class="view" id="view-stats">
+    <div class="stat-grid" id="stat-grid"></div>
+
+    <div class="card">
+      <div class="card-title">Bouldergrad — Verlauf (konstant &amp; maximal)</div>
+      <div class="canvas-wrap"><canvas id="chart-boulder-grade" role="img" aria-label="Verlauf des Bouldergrads, konstant und maximal geklettert, über die Zeit"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Leadgrad — Verlauf (konstant &amp; maximal)</div>
+      <div class="canvas-wrap"><canvas id="chart-lead-grade" role="img" aria-label="Verlauf des Leadgrads, konstant und maximal geklettert, über die Zeit"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pull-ups — Verlauf</div>
+      <div class="canvas-wrap"><canvas id="chart-pullups" role="img" aria-label="Verlauf der maximalen Pull-up Wiederholungen über die Zeit"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Angstlevel beim Sturz — Verlauf</div>
+      <div class="canvas-wrap"><canvas id="chart-fear" role="img" aria-label="Verlauf des Angstlevels beim Sturztraining über die Zeit, fallend ist besser"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Trainingsfrequenz pro Woche</div>
+      <div class="canvas-wrap"><canvas id="chart-freq" role="img" aria-label="Anzahl Trainingseinheiten pro Woche"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">Session gespeichert</div>
+
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-text" id="confirm-text"></div>
+    <div class="confirm-buttons">
+      <button class="confirm-btn confirm-cancel" id="confirm-cancel-btn">Abbrechen</button>
+      <button class="confirm-btn confirm-ok" id="confirm-ok-btn">Bestätigen</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const STORE_KEY = 'sessions';
+let sessions = [];
+let currentType = null;
+let opts = {};
+
+function dateToLabel(dateObj) {
+  return dateObj.toLocaleDateString('de-AT', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function todayStr() {
+  return dateToLabel(new Date());
+}
+
+function isoDateInput(d) {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function syncDateFromPicker() {
+  const pickerVal = document.getElementById('f-date-picker').value;
+  const d = pickerVal ? new Date(pickerVal + 'T12:00:00') : new Date();
+  document.getElementById('f-date').value = dateToLabel(d);
+}
+
+function selectedDateISO() {
+  const pickerVal = document.getElementById('f-date-picker').value;
+  const d = pickerVal ? new Date(pickerVal + 'T12:00:00') : new Date();
+  return d.toISOString();
+}
+
+const datePicker = document.getElementById('f-date-picker');
+datePicker.value = isoDateInput(new Date());
+datePicker.addEventListener('change', syncDateFromPicker);
+syncDateFromPicker();
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  const duration = msg.toLowerCase().includes('fehl') ? 5000 : 1800;
+  clearTimeout(t._hideTimer);
+  t._hideTimer = setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function showConfirm(text) {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById('confirm-overlay');
+    document.getElementById('confirm-text').textContent = text;
+    overlay.classList.add('show');
+
+    const okBtn = document.getElementById('confirm-ok-btn');
+    const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+    function cleanup(result) {
+      overlay.classList.remove('show');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      resolve(result);
+    }
+    function onOk() { cleanup(true); }
+    function onCancel() { cleanup(false); }
+
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+  });
+}
+
+function loadSessions() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    sessions = raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    sessions = [];
+  }
+  renderHistory();
+}
+
+const STATUS_KEY = 'status_history';
+let statusHistory = [];
+
+const STATUS_DEFS = {
+  boulder_max:   { label: 'Bouldern Maximalgrad', kind: 'grade' },
+  boulder_const: { label: 'Bouldern konstanter Grad', kind: 'grade' },
+  lead_max:      { label: 'Lead Maximalgrad', kind: 'grade' },
+  lead_const:    { label: 'Lead konstanter Grad', kind: 'grade' },
+  pullups_max:   { label: 'Pull-ups maximal', kind: 'number' },
+  bodyweight:    { label: 'Körpergewicht', kind: 'number' },
+  hangboard_edge: { label: 'Hangboard Kantengröße', kind: 'number' },
+  hangboard_time: { label: 'Hangboard Haltezeit', kind: 'number' },
+  hangboard_load: { label: 'Hangboard Zusatzgewicht', kind: 'number' }
+};
+
+function loadStatus() {
+  try {
+    const raw = localStorage.getItem(STATUS_KEY);
+    statusHistory = raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    statusHistory = [];
+  }
+  if (statusHistory.length === 0) {
+    seedStatus();
+  }
+  renderStatus();
+}
+
+function seedStatus() {
+  const now = new Date().toISOString();
+  const label = todayStr();
+  statusHistory = [
+    { id: Date.now() - 6, key: 'boulder_max', value: '6C+', date: now, dateLabel: label },
+    { id: Date.now() - 5, key: 'boulder_const', value: '6B+', date: now, dateLabel: label },
+    { id: Date.now() - 4, key: 'lead_max', value: '5C', date: now, dateLabel: label },
+    { id: Date.now() - 3, key: 'lead_const', value: '5B', date: now, dateLabel: label },
+    { id: Date.now() - 2, key: 'pullups_max', value: '7', date: now, dateLabel: label },
+    { id: Date.now() - 1, key: 'hangboard_edge', value: '20', date: now, dateLabel: label },
+    { id: Date.now(), key: 'hangboard_time', value: '8', date: now, dateLabel: label }
+  ];
+  persistStatus();
+}
+
+function persistStatus() {
+  try {
+    localStorage.setItem(STATUS_KEY, JSON.stringify(statusHistory));
+  } catch (e) {
+    showToast('Speichern fehlgeschlagen: ' + (e && e.message ? e.message : 'unbekannt'));
+  }
+}
+
+function latestStatus(key) {
+  const entries = statusHistory.filter(s => s.key === key).sort((a, b) => new Date(b.date) - new Date(a.date));
+  return entries.length ? entries[0] : null;
+}
+
+function renderStatus() {
+  Object.keys(STATUS_DEFS).forEach(key => {
+    const el = document.getElementById('status-display-' + key);
+    if (!el) return;
+    const latest = latestStatus(key);
+    if (latest) {
+      el.innerHTML = `<span class="val">${latest.value}</span><span class="since">seit ${latest.dateLabel}</span>`;
+    } else {
+      el.innerHTML = `<span class="since">Noch kein Wert erfasst</span>`;
+    }
+  });
+}
+
+document.querySelectorAll('.status-save').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const key = btn.dataset.key;
+    const input = document.getElementById('status-input-' + key);
+    const newVal = input.value;
+    if (newVal === '' || newVal === null) {
+      showToast('Bitte einen Wert eingeben');
+      return;
+    }
+    statusHistory.push({
+      id: Date.now(),
+      key: key,
+      value: newVal,
+      date: new Date().toISOString(),
+      dateLabel: todayStr()
+    });
+    persistStatus();
+    renderStatus();
+    renderStats();
+    showToast(btn.dataset.label + ' aktualisiert');
+  });
+});
+
+function persistSessions() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(sessions));
+  } catch (e) {
+    showToast('Speichern fehlgeschlagen: ' + (e && e.message ? e.message : 'unbekannt'));
+  }
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-' + tab.dataset.view).classList.add('active');
+  });
+});
+
+document.querySelectorAll('#session-type-row .choice-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#session-type-row .choice-btn').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+    currentType = btn.dataset.val;
+    ['boulder','lead','kraft'].forEach(t => {
+      document.getElementById('fields-' + t).style.display = (t === currentType) ? 'block' : 'none';
+    });
+    document.getElementById('rpe-card').style.display = 'block';
+    document.getElementById('save-btn').style.display = 'block';
+  });
+});
+
+document.querySelector('[data-val="lead_blocked"]').addEventListener('click', async () => {
+  const entry = {
+    id: Date.now(),
+    type: 'lead_blocked',
+    date: selectedDateISO(),
+    dateLabel: document.getElementById('f-date').value,
+    rpe: null,
+    note: 'Lead nicht möglich — Partnerin nicht verfügbar'
+  };
+  sessions.unshift(entry);
+  persistSessions();
+  showToast('Eintrag gespeichert');
+  renderHistory();
+  renderStats();
+});
+
+document.querySelectorAll('.opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const group = btn.dataset.group;
+    document.querySelectorAll(`.opt[data-group="${group}"]`).forEach(b => b.classList.remove('sel','blue','green'));
+    const colorClass = btn.classList.contains('blue-opt') ? 'blue' : (btn.classList.contains('green-opt') ? 'green' : '');
+    btn.classList.add('sel');
+    if (colorClass) btn.classList.add(colorClass);
+    opts[group] = btn.dataset.val;
+  });
+});
+
+let blockSelections = {};
+document.querySelectorAll('.block-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const group = btn.dataset.group;
+    const val = btn.dataset.val;
+    if (!blockSelections[group]) blockSelections[group] = [];
+    const idx = blockSelections[group].indexOf(val);
+    if (idx === -1) {
+      blockSelections[group].push(val);
+      btn.classList.add('sel');
+    } else {
+      blockSelections[group].splice(idx, 1);
+      btn.classList.remove('sel');
+    }
+  });
+});
+
+function bindSlider(rangeId, outId) {
+  const r = document.getElementById(rangeId);
+  const o = document.getElementById(outId);
+  r.addEventListener('input', () => { o.textContent = r.value; });
+}
+bindSlider('l-fear', 'l-fear-val');
+bindSlider('f-rpe', 'f-rpe-val');
+
+document.getElementById('save-btn').addEventListener('click', async () => {
+  if (!currentType) return;
+  const entry = {
+    id: Date.now(),
+    type: currentType,
+    date: selectedDateISO(),
+    dateLabel: document.getElementById('f-date').value,
+    rpe: parseInt(document.getElementById('f-rpe').value, 10)
+  };
+
+  if (currentType === 'boulder') {
+    entry.grade = document.getElementById('b-grade').value;
+    entry.blocks = blockSelections['b-blocks'] ? [...blockSelections['b-blocks']] : [];
+    entry.attempts = document.getElementById('b-attempts').value || null;
+    entry.hangboard = opts['b-hang'] || null;
+    entry.note = document.getElementById('b-note').value || '';
+  } else if (currentType === 'lead') {
+    entry.stage = document.getElementById('l-stage').value;
+    entry.falls = document.getElementById('l-falls').value || '0';
+    entry.fear = parseInt(document.getElementById('l-fear').value, 10);
+    entry.grade = document.getElementById('l-grade').value;
+    entry.complete = opts['l-complete'] || null;
+    entry.note = document.getElementById('l-note').value || '';
+  } else if (currentType === 'kraft') {
+    entry.blocks = blockSelections['k-blocks'] ? [...blockSelections['k-blocks']] : [];
+    entry.pullups = document.getElementById('k-pullups').value || null;
+    entry.note = document.getElementById('k-note').value || '';
+  }
+
+  sessions.unshift(entry);
+  persistSessions();
+  showToast('Session gespeichert');
+  resetForm();
+  renderHistory();
+  renderStats();
+});
+
+function resetForm() {
+  currentType = null;
+  opts = {};
+  blockSelections = {};
+  document.querySelectorAll('#session-type-row .choice-btn').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.opt').forEach(b => b.classList.remove('sel','blue','green'));
+  document.querySelectorAll('.block-opt').forEach(b => b.classList.remove('sel'));
+  ['boulder','lead','kraft'].forEach(t => document.getElementById('fields-' + t).style.display = 'none');
+  document.getElementById('rpe-card').style.display = 'none';
+  document.getElementById('save-btn').style.display = 'none';
+  document.getElementById('b-attempts').value = '';
+  document.getElementById('b-note').value = '';
+  document.getElementById('l-falls').value = '';
+  document.getElementById('l-note').value = '';
+  document.getElementById('k-pullups').value = '';
+  document.getElementById('k-note').value = '';
+  document.getElementById('f-rpe').value = 6;
+  document.getElementById('f-rpe-val').textContent = '6';
+  document.getElementById('l-fear').value = 5;
+  document.getElementById('l-fear-val').textContent = '5';
+}
+
+let activeFilter = 'all';
+document.querySelectorAll('#filter-row .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#filter-row .chip').forEach(c => c.classList.remove('sel'));
+    chip.classList.add('sel');
+    activeFilter = chip.dataset.filter;
+    renderHistory();
+  });
+});
+
+document.getElementById('clear-all-btn').addEventListener('click', async () => {
+  if (sessions.length === 0) return;
+  if (!(await showConfirm('Wirklich alle ' + sessions.length + ' Sessions unwiderruflich löschen?'))) return;
+  sessions = [];
+  persistSessions();
+  renderHistory();
+  renderStats();
+  showToast('Alle Sessions gelöscht');
+});
+
+function typeLabel(t) {
+  return { boulder: 'Bouldern', lead: 'Lead', kraft: 'Kraft', lead_blocked: 'Ausfall' }[t] || t;
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const filtered = activeFilter === 'all' ? sessions : sessions.filter(s => s.type === activeFilter);
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-state">Keine Einträge in dieser Ansicht.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(s => {
+    let tags = '';
+    let gradeHtml = '';
+    const blockLabels = { A: 'Block A Dynamik', B: 'Block B Maximalkraft', C: 'Block C Volumen', zug: 'Zugkraft', antagonist: 'Antagonisten', prophylaxe: 'Prophylaxe', core: 'Core' };
+    const stageLabels = { '0': 'Kein Sturztraining', '1': 'Stufe 1', '2': 'Stufe 2', '3': 'Stufe 3', '4': 'Stufe 4', '5': 'Stufe 5' };
+    if (s.type === 'boulder') {
+      gradeHtml = `<span class="grade-pill gp-boulder">${s.grade}</span>`;
+      (s.blocks || []).forEach(b => tags += `<span class="tag t-dyn">${blockLabels[b] || b}</span>`);
+      if (s.attempts) tags += `<span class="tag">${s.attempts} Versuche</span>`;
+      if (s.hangboard === 'ja') tags += '<span class="tag">Hangboard</span>';
+    } else if (s.type === 'lead') {
+      gradeHtml = `<span class="grade-pill gp-route">${s.grade}</span>`;
+      if (s.stage !== null && s.stage !== undefined) tags += `<span class="tag t-fear">${stageLabels[s.stage] || ''}</span>`;
+      if (s.fear !== null && s.fear !== undefined) tags += `<span class="tag t-fear">Angst ${s.fear}/10</span>`;
+      if (s.falls && s.falls !== '0') tags += `<span class="tag">${s.falls} Stürze</span>`;
+      if (s.complete === 'ja') tags += '<span class="tag t-end">Durchgeklettert</span>';
+    } else if (s.type === 'kraft') {
+      (s.blocks || []).forEach(b => tags += `<span class="tag t-end">${blockLabels[b] || b}</span>`);
+      if (s.pullups) tags += `<span class="tag">${s.pullups} Pull-ups</span>`;
+    }
+    if (s.rpe !== null && s.rpe !== undefined) tags += `<span class="tag">RPE ${s.rpe}</span>`;
+    return `
+      <div class="session-item">
+        <div class="session-date">${s.dateLabel}</div>
+        <div class="session-body">
+          <div>${typeLabel(s.type)} ${gradeHtml}</div>
+          <div class="session-tags">${tags}</div>
+          ${s.note ? `<div class="note-text">${s.note}</div>` : ''}
+        </div>
+        <button class="del-btn" data-id="${s.id}" aria-label="Eintrag löschen"><i class="ti ti-x"></i>&times;</button>
+      </div>
+    `;
+  }).join('');
+
+  list.querySelectorAll('.del-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = parseInt(btn.dataset.id, 10);
+      sessions = sessions.filter(s => s.id !== id);
+      persistSessions();
+      renderHistory();
+      renderStats();
+    });
+  });
+}
+
+let chartPullups, chartFear, chartFreq, chartBoulderGrade, chartLeadGrade;
+
+const BOULDER_SCALE = ['4','4+','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C'];
+const LEAD_SCALE = ['3','4','5A','5B','5C','6A','6A+','6B','6B+','6C','6C+','7A','7A+'];
+
+function gradeToNum(scale, grade) {
+  const i = scale.indexOf(grade);
+  return i === -1 ? null : i;
+}
+
+function isoWeek(dateObj) {
+  const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+  d.setUTCDate(d.getDate() + 4 - (d.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `KW${weekNo}`;
+}
+
+function statusSeries(key) {
+  return statusHistory.filter(s => s.key === key).slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+}
+
+function renderStats() {
+  const grid = document.getElementById('stat-grid');
+  const trainingSessions = sessions.filter(s => s.type !== 'lead_blocked');
+  const total = trainingSessions.length;
+  const last7 = trainingSessions.filter(s => (Date.now() - new Date(s.date).getTime()) < 7 * 86400000).length;
+  const pullupLatest = latestStatus('pullups_max');
+  const bestPullup = pullupLatest ? pullupLatest.value : '-';
+  const leadSessions = sessions.filter(s => s.type === 'lead');
+  const totalFalls = leadSessions.reduce((sum, s) => sum + (parseInt(s.falls, 10) || 0), 0);
+
+  grid.innerHTML = `
+    <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">Sessions gesamt</div></div>
+    <div class="stat-box"><div class="stat-num">${last7}</div><div class="stat-label">Diese Woche</div></div>
+    <div class="stat-box"><div class="stat-num">${bestPullup}</div><div class="stat-label">Pull-ups aktuell</div></div>
+    <div class="stat-box"><div class="stat-num">${totalFalls}</div><div class="stat-label">Stürze gesamt</div></div>
+  `;
+
+  const pullupSeries = statusSeries('pullups_max');
+  const pullupLabels = pullupSeries.map(s => s.dateLabel.split(',')[1]?.trim() || s.dateLabel);
+  const pullupData = pullupSeries.map(s => parseInt(s.value, 10));
+
+  if (chartPullups) chartPullups.destroy();
+  chartPullups = new Chart(document.getElementById('chart-pullups'), {
+    type: 'line',
+    data: {
+      labels: pullupLabels.length ? pullupLabels : ['Noch keine Daten'],
+      datasets: [{
+        label: 'Pull-ups',
+        data: pullupData,
+        borderColor: '#C4622E',
+        backgroundColor: 'rgba(196,98,46,0.15)',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: '#C4622E',
+        fill: true,
+        tension: 0.25
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { color: '#A8A296', font: { size: 11 } }, grid: { color: '#3A3830' } },
+        x: { ticks: { color: '#A8A296', font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  const boulderMaxSeries = statusSeries('boulder_max');
+  const boulderConstSeries = statusSeries('boulder_const');
+  const boulderLabels = [...new Set([...boulderMaxSeries, ...boulderConstSeries].map(s => s.dateLabel.split(',')[1]?.trim() || s.dateLabel))];
+
+  if (chartBoulderGrade) chartBoulderGrade.destroy();
+  chartBoulderGrade = new Chart(document.getElementById('chart-boulder-grade'), {
+    type: 'line',
+    data: {
+      labels: boulderLabels.length ? boulderLabels : ['Noch keine Daten'],
+      datasets: [
+        {
+          label: 'Maximalgrad',
+          data: boulderMaxSeries.map(s => gradeToNum(BOULDER_SCALE, s.value)),
+          borderColor: '#C4622E',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [4, 3],
+          pointRadius: 3,
+          pointBackgroundColor: '#C4622E',
+          tension: 0.2
+        },
+        {
+          label: 'Konstanter Grad',
+          data: boulderConstSeries.map(s => gradeToNum(BOULDER_SCALE, s.value)),
+          borderColor: '#6B8A6D',
+          backgroundColor: 'rgba(107,138,109,0.15)',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointBackgroundColor: '#6B8A6D',
+          fill: true,
+          tension: 0.2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${BOULDER_SCALE[ctx.raw]}` } }
+      },
+      scales: {
+        y: {
+          min: 0, max: BOULDER_SCALE.length - 1,
+          ticks: { color: '#A8A296', font: { size: 11 }, callback: (v) => BOULDER_SCALE[v] || '' },
+          grid: { color: '#3A3830' }
+        },
+        x: { ticks: { color: '#A8A296', font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  const leadMaxSeries = statusSeries('lead_max');
+  const leadConstSeries = statusSeries('lead_const');
+  const leadLabels = [...new Set([...leadMaxSeries, ...leadConstSeries].map(s => s.dateLabel.split(',')[1]?.trim() || s.dateLabel))];
+
+  if (chartLeadGrade) chartLeadGrade.destroy();
+  chartLeadGrade = new Chart(document.getElementById('chart-lead-grade'), {
+    type: 'line',
+    data: {
+      labels: leadLabels.length ? leadLabels : ['Noch keine Daten'],
+      datasets: [
+        {
+          label: 'Maximalgrad',
+          data: leadMaxSeries.map(s => gradeToNum(LEAD_SCALE, s.value)),
+          borderColor: '#5B87A0',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [4, 3],
+          pointRadius: 3,
+          pointBackgroundColor: '#5B87A0',
+          tension: 0.2
+        },
+        {
+          label: 'Konstanter Grad',
+          data: leadConstSeries.map(s => gradeToNum(LEAD_SCALE, s.value)),
+          borderColor: '#6B8A6D',
+          backgroundColor: 'rgba(107,138,109,0.15)',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointBackgroundColor: '#6B8A6D',
+          fill: true,
+          tension: 0.2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${LEAD_SCALE[ctx.raw]}` } }
+      },
+      scales: {
+        y: {
+          min: 0, max: LEAD_SCALE.length - 1,
+          ticks: { color: '#A8A296', font: { size: 11 }, callback: (v) => LEAD_SCALE[v] || '' },
+          grid: { color: '#3A3830' }
+        },
+        x: { ticks: { color: '#A8A296', font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  const leadSorted = leadSessions.filter(s => s.fear !== null && s.fear !== undefined).slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+  const fearLabels = leadSorted.map(s => s.dateLabel.split(',')[1]?.trim() || s.dateLabel);
+  const fearData = leadSorted.map(s => s.fear);
+
+  if (chartFear) chartFear.destroy();
+  chartFear = new Chart(document.getElementById('chart-fear'), {
+    type: 'line',
+    data: {
+      labels: fearLabels.length ? fearLabels : ['Noch keine Daten'],
+      datasets: [{
+        label: 'Angstlevel',
+        data: fearData,
+        borderColor: '#5B87A0',
+        backgroundColor: 'rgba(91,135,160,0.15)',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: '#5B87A0',
+        fill: true,
+        tension: 0.25
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 10, ticks: { color: '#A8A296', font: { size: 11 } }, grid: { color: '#3A3830' } },
+        x: { ticks: { color: '#A8A296', font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  const weekCounts = {};
+  trainingSessions.forEach(s => {
+    const wk = isoWeek(new Date(s.date));
+    weekCounts[wk] = (weekCounts[wk] || 0) + 1;
+  });
+  const weekKeys = Object.keys(weekCounts);
+  const weekData = Object.values(weekCounts);
+
+  if (chartFreq) chartFreq.destroy();
+  chartFreq = new Chart(document.getElementById('chart-freq'), {
+    type: 'bar',
+    data: {
+      labels: weekKeys.length ? weekKeys : ['Noch keine Daten'],
+      datasets: [
+        {
+          type: 'bar',
+          label: 'Sessions',
+          data: weekData,
+          backgroundColor: weekData.map(v => v >= 3 ? '#6B8A6D' : '#C4622E'),
+          borderRadius: 3,
+          order: 2
+        },
+        {
+          type: 'line',
+          label: 'Wochenziel (3x)',
+          data: weekKeys.map(() => 3),
+          borderColor: '#A8A296',
+          borderWidth: 1.5,
+          borderDash: [5, 4],
+          pointRadius: 0,
+          fill: false,
+          order: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ctx.dataset.label === 'Wochenziel (3x)' ? 'Ziel: 3 Sessions' : `${ctx.raw} Sessions`
+          }
+        }
+      },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, color: '#A8A296', font: { size: 11 } }, grid: { color: '#3A3830' } },
+        x: { ticks: { color: '#A8A296', font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+document.getElementById('md-export-btn').addEventListener('click', () => {
+  const blockLabels = { A: 'Block A Dynamik', B: 'Block B Maximalkraft', C: 'Block C Volumen', zug: 'Zugkraft', antagonist: 'Antagonisten', prophylaxe: 'Prophylaxe', core: 'Core' };
+  const stageLabels = { '0': 'Kein Sturztraining', '1': 'Stufe 1 (Sturz unterhalb Exe)', '2': 'Stufe 2 (Hüfthöhe)', '3': 'Stufe 3 (Knie über Exe)', '4': 'Stufe 4 (vor nächster Exe)', '5': 'Stufe 5 (integriert)' };
+  const typeLabels = { boulder: 'Bouldern', lead: 'Lead', kraft: 'Kraft/Heimtraining', lead_blocked: 'Lead nicht möglich (Partnerin)' };
+
+  let md = '# Klettertraining — Status & Verlauf\n\n';
+  md += '_Exportiert: ' + new Date().toLocaleString('de-AT') + '_\n\n';
+
+  md += '## Aktueller Status\n\n';
+  md += '| Kennzahl | Wert | Seit |\n|---|---|---|\n';
+  Object.keys(STATUS_DEFS).forEach(key => {
+    const latest = latestStatus(key);
+    if (latest) {
+      md += `| ${STATUS_DEFS[key].label} | ${latest.value} | ${latest.dateLabel} |\n`;
+    }
+  });
+
+  md += '\n## Sessions (neueste zuerst)\n\n';
+  if (sessions.length === 0) {
+    md += '_Keine Sessions erfasst._\n';
+  } else {
+    const sorted = sessions.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+    sorted.forEach(s => {
+      md += `### ${s.dateLabel} — ${typeLabels[s.type] || s.type}\n`;
+      if (s.type === 'boulder') {
+        md += `- Grad: ${s.grade}\n`;
+        if (s.blocks && s.blocks.length) md += `- Blöcke: ${s.blocks.map(b => blockLabels[b] || b).join(', ')}\n`;
+        if (s.attempts) md += `- Versuche bis Send: ${s.attempts}\n`;
+        if (s.hangboard === 'ja') md += `- Hangboard durchgeführt: Ja\n`;
+      } else if (s.type === 'lead') {
+        md += `- Grad: ${s.grade}\n`;
+        if (s.stage !== undefined && s.stage !== null) md += `- Sturztraining: ${stageLabels[s.stage] || s.stage}\n`;
+        if (s.falls) md += `- Kontrollierte Stürze: ${s.falls}\n`;
+        if (s.fear !== undefined && s.fear !== null) md += `- Angstlevel: ${s.fear}/10\n`;
+        if (s.complete === 'ja') md += `- Route komplett durchgeklettert: Ja\n`;
+      } else if (s.type === 'kraft') {
+        if (s.blocks && s.blocks.length) md += `- Bausteine: ${s.blocks.map(b => blockLabels[b] || b).join(', ')}\n`;
+        if (s.pullups) md += `- Pull-ups: ${s.pullups}\n`;
+      }
+      if (s.rpe !== undefined && s.rpe !== null) md += `- RPE: ${s.rpe}/10\n`;
+      if (s.note) md += `- Notiz: ${s.note}\n`;
+      md += '\n';
+    });
+  }
+
+  document.getElementById('md-export-output').value = md;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(md).then(() => {
+      showToast('Markdown erstellt und in Zwischenablage kopiert');
+    }).catch(() => {
+      showToast('Markdown erstellt — bitte manuell kopieren');
+    });
+  } else {
+    showToast('Markdown erstellt — bitte manuell kopieren');
+  }
+});
+
+document.getElementById('export-btn').addEventListener('click', () => {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    sessions: sessions,
+    statusHistory: statusHistory
+  };
+  const text = JSON.stringify(payload);
+  document.getElementById('export-output').value = text;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Export erstellt und in Zwischenablage kopiert');
+    }).catch(() => {
+      showToast('Export erstellt — bitte manuell kopieren');
+    });
+  } else {
+    showToast('Export erstellt — bitte manuell kopieren');
+  }
+});
+
+document.getElementById('import-btn').addEventListener('click', async () => {
+  const raw = document.getElementById('import-input').value.trim();
+  if (!raw) {
+    showToast('Kein Text zum Importieren eingefügt');
+    return;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    showToast('Ungültiger Text — Import fehlgeschlagen');
+    return;
+  }
+  if (!Array.isArray(parsed.sessions) || !Array.isArray(parsed.statusHistory)) {
+    showToast('Datenformat passt nicht — Import fehlgeschlagen');
+    return;
+  }
+  const exportDate = parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleDateString('de-AT') : 'unbekanntem Datum';
+  const confirmed = await showConfirm(`Lokalen Stand (${sessions.length} Sessions) durch Import vom ${exportDate} (${parsed.sessions.length} Sessions) ersetzen? Das kann nicht rückgängig gemacht werden.`);
+  if (!confirmed) {
+    return;
+  }
+  sessions = parsed.sessions;
+  statusHistory = parsed.statusHistory;
+  persistSessions();
+  persistStatus();
+  document.getElementById('import-input').value = '';
+  renderHistory();
+  renderStatus();
+  renderStats();
+  showToast('Import erfolgreich übernommen');
+});
+
+document.getElementById('diag-btn').addEventListener('click', () => {
+  const out = document.getElementById('diag-output');
+  const lines = [];
+  lines.push('Zeit der Prüfung: ' + new Date().toLocaleString('de-AT'));
+  lines.push('');
+  lines.push('--- localStorage (Browser-Speicher dieser Datei) ---');
+  try {
+    const rawSessions = localStorage.getItem(STORE_KEY);
+    const parsedSessions = rawSessions ? JSON.parse(rawSessions) : [];
+    lines.push('Sessions gespeichert: ' + parsedSessions.length);
+    const rawStatus = localStorage.getItem(STATUS_KEY);
+    const parsedStatus = rawStatus ? JSON.parse(rawStatus) : [];
+    lines.push('Status-Einträge gespeichert: ' + parsedStatus.length);
+    lines.push('Speicherort: Browser-LocalStorage dieser HTML-Datei (Chrome, Android)');
+  } catch (e) {
+    lines.push('FEHLER beim Lesen — ' + (e && e.message ? e.message : String(e)));
+  }
+  out.value = lines.join('\n');
+});
+
+function initApp() {
+  loadSessions();
+  loadStatus();
+  renderStats();
+}
+initApp();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Service Worker Registrierung fehlgeschlagen — App funktioniert trotzdem, nur ohne PWA-Installationsfähigkeit
+    });
+  });
+}
+</script>
+</body>
+</html>
